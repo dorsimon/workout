@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://apis.google.com/js/api.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-dumbbell"></i> Workout Tracker</h1>
+            <p>Track your fitness journey and analyze your progress</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="account">
+                <i class="fas fa-user"></i>
+                <span>Account</span>
+            </button>
+            <button class="tab-btn" data-tab="workout">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Workout</span>
+            </button>
+            <button class="tab-btn" data-tab="review">
+                <i class="fas fa-chart-line"></i>
+                <span>Review</span>
+            </button>
+            <button class="tab-btn" data-tab="plan">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Plan Workout</span>
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="tab-content">
+            <!-- Account Tab -->
+            <div id="account" class="tab-panel active">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-circle"></i> User Account</h2>
+                </div>
+                <div class="account-content">
+                    <div class="account-status">
+                        <div class="status-card">
+                            <i class="fas fa-cloud"></i>
+                            <h3>Google Drive Status</h3>
+                            <p id="drive-status">Not Connected</p>
+                            <button id="connect-drive" class="btn btn-primary">
+                                <i class="fab fa-google-drive"></i> Connect to Google Drive
+                            </button>
+                        </div>
+                        <div class="status-card">
+                            <i class="fas fa-database"></i>
+                            <h3>Local Storage</h3>
+                            <p id="local-status">Active</p>
+                            <div class="export-options">
+                                <div class="form-group">
+                                    <label for="export-format">Export Format:</label>
+                                    <select id="export-format" class="form-select">
+                                        <option value="json">JSON (Complete Data)</option>
+                                        <option value="csv">CSV (Spreadsheet)</option>
+                                        <option value="txt">TXT (Readable Text)</option>
+                                        <option value="xlsx">Excel (XLSX)</option>
+                                    </select>
+                                </div>
+                                <button id="export-data" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="account-info">
+                        <h3>Account Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Total Workouts:</label>
+                                <span id="total-workouts">0</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Total Exercises:</label>
+                                <span id="total-exercises">0</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Last Workout:</label>
+                                <span id="last-workout">Never</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Data Size:</label>
+                                <span id="data-size">0 KB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout Input Tab -->
+            <div id="workout" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-plus-circle"></i> Add New Workout</h2>
+                </div>
+                <div class="workout-form">
+                    <div class="form-group">
+                        <label for="workout-date">Date</label>
+                        <input type="date" id="workout-date" class="form-input" required>
+                    </div>
+                    
+                    <div class="exercises-container">
+                        <h3>Exercises</h3>
+                        <div id="exercises-list">
+                            <!-- Exercise items will be added here -->
+                        </div>
+                        <button id="add-exercise" class="btn btn-secondary">
+                            <i class="fas fa-plus"></i> Add Exercise
+                        </button>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button id="save-workout" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Workout
+                        </button>
+                        <button id="clear-form" class="btn btn-outline">
+                            <i class="fas fa-trash"></i> Clear Form
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Tab -->
+            <div id="review" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-line"></i> Performance Review</h2>
+                </div>
+                <div class="review-content">
+                    <div class="review-filters">
+                        <div class="filter-group">
+                            <label for="exercise-filter">Filter by Exercise:</label>
+                            <select id="exercise-filter" class="form-select">
+                                <option value="">All Exercises</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="date-range">Date Range:</label>
+                            <select id="date-range" class="form-select">
+                                <option value="all">All Time</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last Year</option>
+                            </select>
+                        </div>
+                        <button id="apply-filters" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                    </div>
+
+                    <div class="review-sections">
+                        <div class="review-section">
+                            <h3><i class="fas fa-chart-bar"></i> Progress Charts</h3>
+                            <div id="progress-charts" class="charts-container">
+                                <!-- Charts will be rendered here -->
+                            </div>
+                        </div>
+
+                        <div class="review-section">
+                            <h3><i class="fas fa-brain"></i> AI Insights</h3>
+                            <div id="ai-insights" class="insights-container">
+                                <!-- AI insights will be displayed here -->
+                            </div>
+                        </div>
+
+                        <div class="review-section">
+                            <h3><i class="fas fa-trophy"></i> Achievements</h3>
+                            <div id="achievements" class="achievements-container">
+                                <!-- Achievements will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plan Workout Tab -->
+            <div id="plan" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-calendar-plus"></i> Plan Your Next Workout</h2>
+                </div>
+                <div class="planning-content">
+                    <div class="planning-section">
+                        <h3><i class="fas fa-target"></i> Set Your Objectives</h3>
+                        <div class="objectives-container">
+                            <div class="form-group">
+                                <label for="primary-objective">Primary Exercise to Improve:</label>
+                                <select id="primary-objective" class="form-select">
+                                    <option value="">Select an exercise...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="secondary-objectives">Secondary Exercises (Optional):</label>
+                                <div id="secondary-objectives" class="checkbox-group">
+                                    <!-- Secondary objectives will be populated here -->
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="workout-focus">Workout Focus:</label>
+                                <select id="workout-focus" class="form-select">
+                                    <option value="strength">Strength Building</option>
+                                    <option value="hypertrophy">Muscle Growth (Hypertrophy)</option>
+                                    <option value="endurance">Endurance</option>
+                                    <option value="power">Power Development</option>
+                                    <option value="balanced">Balanced Workout</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="workout-duration">Estimated Duration (minutes):</label>
+                                <input type="number" id="workout-duration" class="form-input" min="30" max="180" value="60">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="planning-section">
+                        <h3><i class="fas fa-brain"></i> AI Analysis</h3>
+                        <div id="ai-analysis" class="analysis-container">
+                            <div class="analysis-placeholder">
+                                <i class="fas fa-robot"></i>
+                                <p>Select your primary objective to get AI-powered workout recommendations</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="planning-section">
+                        <h3><i class="fas fa-dumbbell"></i> Recommended Workout Plan</h3>
+                        <div id="workout-plan" class="workout-plan-container">
+                            <div class="plan-placeholder">
+                                <i class="fas fa-lightbulb"></i>
+                                <p>Your personalized workout plan will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="planning-actions">
+                        <button id="generate-plan" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Generate Workout Plan
+                        </button>
+                        <button id="save-plan" class="btn btn-secondary" disabled>
+                            <i class="fas fa-save"></i> Save as Next Workout
+                        </button>
+                        <button id="clear-plan" class="btn btn-outline">
+                            <i class="fas fa-trash"></i> Clear Plan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Exercise Template (Hidden) -->
+    <template id="exercise-template">
+        <div class="exercise-item">
+            <div class="exercise-header">
+                <h4>Exercise <span class="exercise-number">1</span></h4>
+                <button class="remove-exercise" type="button">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="exercise-form">
+                <div class="form-group">
+                    <label>Exercise Name</label>
+                    <div class="autocomplete-container">
+                        <input type="text" class="form-input exercise-name" placeholder="Enter exercise name" autocomplete="off">
+                        <div class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sets</label>
+                        <input type="number" class="form-input exercise-sets" min="1" max="50" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Reps</label>
+                        <input type="number" class="form-input exercise-reps" min="1" max="100" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" class="form-input exercise-weight" min="0" step="0.5" value="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
